@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+<title>The Golden Bell Case</title>
+<meta name="claude:search" content="A Christmas detective escape game in English for A1 pupils. Santa's golden bell is missing. In six rooms pupils practise have got and has got in sentences, negatives, questions and short answers, collect six clues in a notebook and name the thief.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&family=Patrick+Hand&display=swap">
+<style>
+/* Layout: notebook of six clue notes on top, one big paper task card below; icy day palette with a gold bell */
+:root{--bg:#e3eff3;--bg2:#c9e0e8;--ink:#12343b;--paper:#fffef9;--red:#d9483b;--gold:#e5ad1d;--teal:#1f7a80;--line:#b7d0d8;--soft:#eaf4f7}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--bg),var(--bg2));background-color:var(--bg);color:var(--ink);font:500 1.08rem/1.5 Nunito,system-ui,sans-serif}
+main{max-width:780px;margin:0 auto;padding-block:16px 44px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;gap:12px;align-items:center;justify-content:center;margin-bottom:10px}
+header svg{width:54px;height:54px;flex:none}
+h1,h2,h3{font-family:'Baloo 2',Nunito,sans-serif;line-height:1.15;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(1.8rem,7vw,2.8rem);margin:0;color:var(--ink)}
+h1 small{display:block;font:700 .9rem Nunito,sans-serif;color:var(--teal);letter-spacing:.08em;text-transform:uppercase}
+h2{font-size:1.5rem}
+.book{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+@media(min-width:620px){.book{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.note{background:var(--paper);border:2px dashed var(--line);border-radius:10px;padding:6px 10px;min-height:62px;font:400 1.05rem/1.2 'Patrick Hand',Nunito,sans-serif;min-width:0}
+.note b{display:block;font:800 .72rem Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.note.found{border:2px solid var(--gold);background:#fff6d6;transform:rotate(-.6deg)}
+.note.now{border-color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;align-items:center;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0 12px;min-height:34px}
+.card{background:var(--paper);border-radius:18px;padding:clamp(14px,4vw,28px);box-shadow:0 10px 30px #12343b26}
+.story{background:var(--soft);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.cs{font-size:.93rem;opacity:.8;margin:0 0 12px}
+button{font:800 1rem Nunito,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:10px;min-height:46px;padding:8px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--teal)}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #2f6fe0;outline-offset:2px}
+.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.restart{background:none;min-height:30px;padding:2px 10px;font-size:.85rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.line{padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.line>.sent{flex:1 1 250px;min-width:0;font-size:1.15rem;overflow-wrap:anywhere}
+.line>.row{flex:0 1 auto;min-width:0;max-width:100%}
+.em{font-size:1.7rem;margin-right:6px;vertical-align:middle}
+.gap{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--ink);text-align:center;font-weight:800;margin:0 3px}
+.right{background:#dcf3e6!important;border-color:#1b7a57!important}
+.wrong,.bad{background:#fde3df!important;border-color:var(--red)!important}
+.msg{font-weight:800;margin:12px 0 0;min-height:1.5em}
+.msg.good{color:#1b7a57}.msg.no{color:var(--red)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.hint{margin-top:12px;background:#fff1c2;border-radius:10px;padding:10px 14px}
+.opt[aria-pressed=true]{background:var(--ink);color:#fff}
+.slot{min-height:64px;border:2px dashed var(--line);border-radius:12px;padding:8px;margin:8px 0}
+.slot.ok{border-color:#1b7a57;background:#dcf3e6}
+.slot.bad{background:none!important}
+.ask{font-size:1.15rem;margin:6px 0}
+.help{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.help>div{background:var(--soft);border-radius:12px;padding:8px 12px;font-size:1rem}
+.tbl{border-collapse:collapse;margin:8px auto;font-size:1rem}
+.tbl th,.tbl td{border:2px solid var(--line);padding:3px 5px;text-align:center;font-weight:700}
+.tbl th{background:var(--soft);font-size:.82rem}
+.tbl td.y{color:#1b7a57}.tbl td.n{color:var(--red)}
+.tblwrap{overflow-x:auto}
+input{font:700 1.05rem Nunito,sans-serif;padding:9px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);max-width:100%;min-height:46px}
+input.ok{border-color:#1b7a57;background:#dcf3e6}input.bad{border-color:var(--red)}
+.pick{display:block;width:100%;text-align:left;margin:6px 0;font-size:1.08rem;font-weight:700}
+.pick[aria-pressed=true]{background:#ffe3df;border-color:var(--red)}
+.sus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sus button{font-size:1.1rem;min-height:56px}
+.cert{border:4px double var(--red);border-radius:14px;padding:16px;text-align:center;margin:14px 0}
+</style>
+<main>
+  <header>
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="52" r="6" fill="#b88710"/><path d="M32 8C18 8 20 28 17 40Q15 47 8 50H56Q49 47 47 40C44 28 46 8 32 8Z" fill="#e5ad1d"/><circle cx="32" cy="8" r="4" fill="#b88710"/><path d="M24 16Q22 30 20 40" stroke="#fff6" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    <h1><small>Christmas escape game</small>The Golden Bell Case</h1>
+  </header>
+  <div class="book" id="book"></div>
+  <div class="bar" id="bar"></div>
+  <section class="card" id="card" aria-live="polite"></section>
+</main>
+<script>
+const KEY='golden-bell-v1';
+const ROOMS=['The stable','The workshop','The post office','The kitchen','The letter desk','The attic'];
+const CLUES=["The thief has got a scarf.","The thief hasn't got a hat.","The thief has got a bag.","The thief has got glasses.","The thief hasn't got a cookie.","The thief has got a bag and glasses."];
+const ITEMS=[['hat','🧢'],['scarf','🧣'],['bag','🎒'],['glasses','👓'],['cookie','🍪']];
+const SUS=[['Pip','🧝',[1,0,1,0,1]],['Sid','⛄',[0,1,0,1,1]],['Ruby','🦌',[0,1,1,1,0]],['Amy','👼',[1,1,0,0,1]]];
+const fresh=()=>({team:'',room:0,hints:0,mistakes:0,start:0,end:0});
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.room==='number')S=Object.assign(fresh(),s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=q=>document.querySelector(q);
+const card=$('#card');
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.trim().toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ');
+const clock=()=>{const s=Math.floor(((S.end||Date.now())-S.start)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let msg,cur={},finished=false;
+const say=(t,good)=>{msg.textContent=t;msg.className='msg '+(good?'good':'no')};
+const wrong=t=>{S.mistakes++;save();say(t,false)};
+
+function chrome(){
+  const bk=$('#book');bk.replaceChildren();
+  CLUES.forEach((c,i)=>{
+    const found=i<S.room||S.end,now=S.start&&!S.end&&i===S.room;
+    bk.append(el('div',{className:'note'+(found?' found':'')+(now?' now':'')},el('b',{textContent:'Clue '+(i+1)}),found?c:'🔒 '+ROOMS[i]));
+  });
+  const b=$('#bar');b.replaceChildren();
+  if(S.start){
+    let sure=false;
+    const r=el('button',{className:'restart',textContent:'Restart',onclick:()=>{if(!sure){sure=true;r.textContent='Tap again to restart';setTimeout(()=>{sure=false;r.textContent='Restart'},4000);return}S=fresh();save();render()}});
+    b.append(el('span',{textContent:'Team: '+S.team}),el('span',{id:'time',textContent:'Time: '+clock()}),el('span',{textContent:'Hints: '+S.hints}),r);
+  }
+}
+setInterval(()=>{const t=$('#time');if(t&&!S.end)t.textContent='Time: '+clock()},1000);
+
+function frame(title,story,cs,hint,check){
+  msg=el('p',{className:'msg'});
+  const body=el('div'),actions=el('div',{className:'actions'});
+  if(check)actions.append(el('button',{className:'primary',id:'check',textContent:'Check',onclick:check}));
+  const h=el('button',{textContent:'Hint (česky)',onclick:()=>{S.hints++;save();chrome();h.disabled=true;actions.after(el('p',{className:'hint',innerHTML:hint}))}});
+  actions.append(h);
+  card.replaceChildren(el('h2',{textContent:title}),el('p',{className:'story',innerHTML:story}),el('p',{className:'cs',textContent:cs}),body,msg,actions);
+  return body;
+}
+function solved(){
+  if(finished)return;finished=true;
+  const i=S.room;
+  card.querySelectorAll('button,input').forEach(n=>n.disabled=true);
+  S.room++;save();chrome();
+  say('Clue '+(i+1)+' found! "'+CLUES[i]+'"',true);
+  const next=el('button',{className:'primary',id:'next',textContent:S.room<6?'Next room ➜':'Find the thief ➜',onclick:()=>{render();scrollTo({top:0})}});
+  msg.after(el('div',{className:'actions'},next));next.focus();
+}
+function table(){
+  const t=el('table',{className:'tbl'});
+  t.append(el('tr',{},el('th'),...ITEMS.map(([n,e])=>el('th',{innerHTML:e+'<br>'+n}))));
+  SUS.forEach(([n,e,v])=>t.append(el('tr',{},el('th',{innerHTML:e+' '+n}),...v.map(x=>el('td',{className:x?'y':'n',textContent:x?'✔':'✘'})))));
+  return el('div',{className:'tblwrap'},t);
+}
+function choiceRows(body,items,done){
+  let left=items.length;
+  items.forEach(it=>{
+    const [a,b]=it.text.includes('___')?it.text.split('___'):[it.text+' ➜ ',''];
+    const gap=el('span',{className:'gap',textContent:' '}),g=el('div',{className:'row'});
+    shuffle(it.opts).forEach(o=>{
+      const bt=el('button',{textContent:o,onclick:()=>{
+        if(o!==it.ok){bt.classList.add('wrong');bt.disabled=true;return wrong('Not this one. Try again!')}
+        gap.textContent=o;bt.classList.add('right');g.querySelectorAll('button').forEach(c=>c.disabled=true);say('Yes!',true);if(!--left)done();
+      }});
+      bt.dataset.ok=o===it.ok?1:0;g.append(bt);
+    });
+    const sent=el('div',{className:'sent'});
+    sent.append(el('span',{innerHTML:(it.em?'<span class="em">'+it.em+'</span>':'')+a}),gap,el('span',{innerHTML:b}));
+    body.append(el('div',{className:'line'},sent,g));
+  });
+}
+function builder(body,list,done){
+  let n=0,made=[];
+  const count=el('p',{className:'cs'}),prompt=el('p',{className:'ask'}),slot=el('div',{className:'slot row'}),pool=el('div',{className:'row pool'});
+  body.append(count,prompt,slot,pool);
+  function load(){
+    made=[];slot.replaceChildren();pool.replaceChildren();slot.className='slot row';
+    const [p,target]=list[n];cur={target};
+    count.textContent='Sentence '+(n+1)+' / '+list.length;prompt.innerHTML=p;
+    let mix;do{mix=shuffle(target)}while(target.length>1&&mix.join()===target.join());
+    mix.forEach(w=>{const b=el('button',{textContent:w,onclick:()=>{
+      const item={w};
+      const c=el('button',{className:'opt',textContent:w,onclick:()=>{made.splice(made.indexOf(item),1);c.remove();b.disabled=false;slot.className='slot row'}});
+      made.push(item);slot.append(c);b.disabled=true;
+      if(made.length===target.length)verify();
+    }});pool.append(b)});
+  }
+  function verify(){
+    if(made.map(x=>x.w).join(' ')!==cur.target.join(' ')){slot.className='slot row bad';return wrong('Not yet. Tap a word in the box to take it back.')}
+    slot.className='slot row ok';say('Yes!',true);n++;
+    if(n===list.length){card.querySelectorAll('.pool button,.slot button').forEach(x=>x.disabled=true);return done()}
+    setTimeout(load,700);
+  }
+  load();
+}
+
+const rooms=[
+/* 1 stable: have / has */
+()=>{
+  const b=frame('Room 1: The stable','The reindeer are nervous. Who has got what? Choose <b>have got</b> or <b>has got</b>.','Vyber have got nebo has got podle toho, kdo věc má.',
+    '<b>I, you, we, they</b> → <b>have got</b>. <b>He, she, it</b> (a také jedno jméno: Santa, Ruby) → <b>has got</b>. Have got = mít, vlastnit.');
+  b.append(el('div',{className:'help'},el('div',{innerHTML:'I <b>have got</b><br>you <b>have got</b><br>we <b>have got</b><br>they <b>have got</b>'}),el('div',{innerHTML:'he <b>has got</b><br>she <b>has got</b><br>it <b>has got</b><br>Santa <b>has got</b>'})));
+  const o=['have got','has got'];
+  choiceRows(b,[
+    {em:'🔔',text:'I ___ a bell.',opts:o,ok:'have got'},
+    {em:'⭐',text:'You ___ a star.',opts:o,ok:'have got'},
+    {em:'🎁',text:'He ___ a present.',opts:o,ok:'has got'},
+    {em:'🕯️',text:'She ___ a candle.',opts:o,ok:'has got'},
+    {em:'🦌',text:'It ___ a red nose.',opts:o,ok:'has got'},
+    {em:'🛷',text:'We ___ a sleigh.',opts:o,ok:'have got'},
+    {em:'🧦',text:'They ___ stockings.',opts:o,ok:'have got'},
+    {em:'🎅',text:'Santa ___ a big sack.',opts:o,ok:'has got'}
+  ],solved);
+},
+/* 2 workshop: table reading, positive / negative */
+()=>{
+  const b=frame('Room 2: The workshop','Four friends are near the bell. Look at the table. <b>✔ = has got, ✘ = hasn\'t got.</b>','Přečti tabulku. ✔ znamená, že to postava má, ✘ že to nemá. Tabulku si zapamatuj, bude se hodit.',
+    '<b>Kladná věta:</b> has got / have got. <b>Záporná věta:</b> <b>hasn\'t got</b> (he, she, it, jedno jméno) a <b>haven\'t got</b> (I, you, we, they, dvě jména). Pozor na ✔ a ✘ v tabulce.');
+  b.append(table());
+  const one=['has got',"hasn't got"],two=['have got',"haven't got"];
+  choiceRows(b,[
+    {text:'Pip ___ a hat.',opts:one,ok:'has got'},
+    {text:'Sid ___ a hat.',opts:one,ok:"hasn't got"},
+    {text:'Ruby ___ a scarf.',opts:one,ok:'has got'},
+    {text:'Amy ___ glasses.',opts:one,ok:"hasn't got"},
+    {text:'Pip and Amy ___ a hat.',opts:two,ok:'have got'},
+    {text:'Sid and Ruby ___ glasses.',opts:two,ok:'have got'},
+    {text:'Ruby ___ a cookie.',opts:one,ok:"hasn't got"},
+    {text:'Pip and Amy ___ glasses.',opts:two,ok:"haven't got"}
+  ],solved);
+},
+/* 3 post office: questions */
+()=>{
+  const b=frame('Room 3: The post office','Letters for the four friends are in a mess. Ask the right <b>questions</b>.','Poskládej otázku ze slov. V češtině je napsáno, na co se ptáš.',
+    'Otázka začíná: <b>Have</b> + I / you / we / they + <b>got</b> …? <b>Has</b> + he / she / it / jméno + <b>got</b> …? Na konci je otazník. Have you got a doll? Has she got a car?');
+  builder(b,[
+    ['Máš panenku?',['Have','you','got','a','doll','?']],
+    ['Má ona auto?',['Has','she','got','a','car','?']],
+    ['Mají jednorožce?',['Have','they','got','a','unicorn','?']],
+    ['Má on hvězdu?',['Has','he','got','a','star','?']],
+    ['Má ten skřítek perníček?',['Has','the','elf','got','a','gingerbread','man','?']]
+  ],solved);
+},
+/* 4 kitchen: short answers */
+()=>{
+  const b=frame('Room 4: The kitchen','Look in the three bags and give <b>short answers</b>.','Podívej se do tašek a vyber krátkou odpověď.',
+    'Krátká odpověď opakuje <b>have / has</b>. <i>Have you got…?</i> → Yes, I <b>have</b>. / No, I <b>haven\'t</b>. <i>Has she got…?</i> → Yes, she <b>has</b>. / No, she <b>hasn\'t</b>. Nikdy ne „Yes, I do“.');
+  b.append(el('div',{className:'help'},
+    el('div',{innerHTML:'<b>Your bag</b><br>🔔 a bell · ⭐ a star<br>🎁 a present'}),
+    el('div',{innerHTML:'<b>Ruby\'s bag</b><br>🕯️ a candle · 🎒 a bag'}),
+    el('div',{innerHTML:'<b>Santa\'s bag</b><br>🛷 a sleigh · 🎅 a sack'})));
+  choiceRows(b,[
+    {text:'Have you got a bell?',opts:['Yes, I have.',"No, I haven't.",'Yes, I do.'],ok:'Yes, I have.'},
+    {text:'Have you got a candle?',opts:["No, I haven't.",'Yes, I have.',"No, I don't."],ok:"No, I haven't."},
+    {text:'Has Ruby got a candle?',opts:['Yes, she has.',"No, she hasn't.",'Yes, she does.'],ok:'Yes, she has.'},
+    {text:'Has Ruby got a star?',opts:["No, she hasn't.",'Yes, she has.',"No, she doesn't."],ok:"No, she hasn't."},
+    {text:'Has Santa got a sleigh?',opts:['Yes, he has.',"No, he hasn't.",'Yes, he does.'],ok:'Yes, he has.'},
+    {text:'Has Santa got a present?',opts:["No, he hasn't.",'Yes, he has.',"No, he doesn't."],ok:"No, he hasn't."}
+  ],solved);
+},
+/* 5 letter desk: find the mistakes */
+()=>{
+  const list=[['He have got a bell.',0],['We have got two presents.',1],['I has got a star.',0],['The reindeer has got a red nose.',1],["They hasn't got a sleigh.",0],['Have you got a pen?',1],["She haven't got a stocking.",0],['Has he got a car?',1],['Has you got a card?',0]];
+  const picked=new Set();
+  const b=frame('Room 5: The letter desk','The elves write letters, but some sentences have a <b>mistake</b>. Tap the wrong sentences. There are <b>five</b>.','Najdi věty s chybou a klikni na ně. Špatných vět je pět.',
+    'Zkontroluj dvojice: <b>I / you / we / they + have</b>, <b>he / she / it + has</b>. V záporu a v otázce je to stejně: <i>haven\'t, hasn\'t, Have, Has</i>.',
+    ()=>{
+      let bad=0;
+      list.forEach(([t,ok],i)=>{const sel=picked.has(i);const good=sel===!ok;rows[i].classList.toggle('right',good&&sel);rows[i].classList.toggle('wrong',!good);if(!good)bad++});
+      bad?wrong(bad+' sentence(s) are not right yet. Look at the red ones.'):solved();
+    });
+  const rows=list.map(([t],i)=>{const r=el('button',{className:'pick',textContent:t,onclick:()=>{
+    picked.has(i)?picked.delete(i):picked.add(i);r.setAttribute('aria-pressed',picked.has(i));r.classList.remove('right','wrong')}});
+    r.dataset.w=list[i][1]?0:1;r.setAttribute('aria-pressed','false');b.append(r);return r});
+},
+/* 6 attic: type have got */
+()=>{
+  const list=[['🎁','She ___ a present. ✔','has got'],['⭐','I ___ a star. ✘',"haven't got"],['🦌','The reindeer ___ a sleigh. ✔','has got'],['🕯️','We ___ candles. ✘',"haven't got"],['🎄','They ___ a big tree. ✔','have got'],['⛄','The snowman ___ a hat. ✘',"hasn't got"]];
+  const inputs=[];
+  const b=frame('Room 6: The attic','Santa\'s old notes are in the attic. Write <b>have got, has got, haven\'t got</b> or <b>hasn\'t got</b>.','Napiš správný tvar. ✔ = má, ✘ = nemá.',
+    'Je to ✔? Pak <b>have got</b> (I, you, we, they) nebo <b>has got</b> (he, she, it). Je to ✘? Pak <b>haven\'t got</b> nebo <b>hasn\'t got</b>. Apostrof napiš: <i>haven\'t</i>. Můžeš napsat i <i>has not got</i>.',
+    ()=>{
+      const bad=inputs.filter(({inp,a})=>{
+        const v=norm(inp.value),alt=a.replace("n't"," not"),ok=v===a||v===alt;
+        inp.className=ok?'ok':'bad';return !ok}).length;
+      bad?wrong(bad+' answer(s) to fix. Check the ✔ and ✘.'):solved();
+    });
+  list.forEach(([e,t,a])=>{
+    const [x,y]=t.split('___');
+    const inp=el('input',{size:12,autocomplete:'off',autocapitalize:'off',spellcheck:false});inp.setAttribute('aria-label',t.replace('___','…'));
+    inputs.push({inp,a});
+    b.append(el('div',{className:'line'},el('div',{className:'sent'},el('span',{className:'em',textContent:e}),x,inp,y)));
+  });
+}
+];
+
+function final(){
+  const b=frame('The thief!','You have got six clues. <b>Who has got the golden bell?</b> Read the clues and the table. Choose the thief.','Přečti si všech šest stop nahoře a tabulku. Vyber zloděje.',
+    'Škrtej postavy, které nesedí. Například: Clue 3 říká, že zloděj <b>má tašku</b>. Kdo tašku nemá, není zloděj.');
+  b.append(table());
+  const why={Pip:"Pip hasn't got a scarf. Clue 1 says the thief has got a scarf.",Sid:"Sid hasn't got a bag. Clue 3 says the thief has got a bag.",Amy:"Amy has got a hat. Clue 2 says the thief hasn't got a hat."};
+  const g=el('div',{className:'sus'});
+  SUS.forEach(([n,e])=>{const bt=el('button',{id:'sus-'+n,innerHTML:e+' '+n,onclick:()=>{
+    if(n!=='Ruby'){bt.disabled=true;bt.classList.add('wrong');return wrong(why[n])}
+    finished=true;S.end=Date.now();S.room=6;save();render()}});g.append(bt)});
+  b.append(el('h3',{textContent:'It is …'}),g);
+}
+function win(){
+  chrome();
+  card.replaceChildren(
+    el('h2',{textContent:'Case closed! 🔔'}),
+    el('p',{className:'story',innerHTML:"It is Ruby! She <b>has got</b> the golden bell. She <b>hasn't got</b> a loud voice, but she wants to sing for Santa. Santa <b>has got</b> a big smile. He says: \"Ruby, you <b>have got</b> the best song!\" Now the bell is on the sleigh and Christmas can start."}),
+    el('div',{className:'cert'},el('h3',{textContent:'🕵️ Junior Detective Certificate'}),el('p',{textContent:S.team}),el('p',{textContent:'Time: '+clock()+' · Hints: '+S.hints+' · Mistakes: '+S.mistakes})),
+    el('p',{className:'cs',textContent:'Ukaž tuto obrazovku paní učitelce.'}));
+}
+function start(){
+  const name=el('input',{id:'team',maxLength:30,placeholder:'Your team name'});name.setAttribute('aria-label','Your team name');
+  const go=()=>{S=fresh();S.team=name.value.trim()||'Team Detective';S.start=Date.now();save();render()};
+  name.onkeydown=e=>{if(e.key==='Enter')go()};
+  msg=el('p');
+  card.replaceChildren(
+    el('h2',{textContent:'Santa needs a detective!'}),
+    el('p',{className:'story',innerHTML:"It is Christmas Eve at the North Pole. Santa's <b>golden bell</b> is not here! Without the bell the sleigh can't fly. Four friends are in the village: Pip the elf, Sid the snowman, Ruby the reindeer and Amy the angel. One of them has got the bell. You are the detective. Open six rooms, find six clues and catch the thief."}),
+    el('div',{className:'row'},name,el('button',{className:'primary',id:'go',textContent:'Start the case',onclick:go})));
+}
+function render(){
+  finished=false;chrome();
+  if(!S.start)start();else if(S.end)win();else if(S.room<6)rooms[S.room]();else final();
+}
+render();
+</script>
+</body>
+</html>
